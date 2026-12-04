@@ -48,18 +48,49 @@ jobs:
       - name: Run tests
         run: flutter test --reporter expanded
 
+      - name: Configure Android release signing
+        if: github.event_name != 'pull_request'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/logger-upload-key.jks
+
+          {
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'storeFile=logger-upload-key.jks\n'
+          } > android/key.properties
+
       - name: Build Android APK (debug)
         run: flutter build apk --debug
 
+      - name: Build Android APK (release)
+        if: github.event_name != 'pull_request'
+        run: flutter build apk --release
+
       - name: Build Android App Bundle (release)
+        if: github.event_name != 'pull_request'
         run: flutter build appbundle --release
 
-      - name: Upload Android build artifacts
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: logger-android-builds
+          name: logger-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed release builds
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: logger-android-release
           path: |
-            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
