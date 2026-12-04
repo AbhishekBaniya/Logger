@@ -50,3 +50,6 @@ jobs:
 
       - name: Build Android APK (debug)
         run: flutter build apk --debug
+
+      - name: Build Android App Bundle (release)
+        run: flutter build appbundle --release
