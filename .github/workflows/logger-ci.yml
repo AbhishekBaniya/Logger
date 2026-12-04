@@ -76,6 +76,41 @@ jobs:
         if: github.event_name != 'pull_request'
         run: flutter build appbundle --release
 
+      - name: Report Android build sizes
+        shell: bash
+        run: |
+          {
+            echo "## Android Build Sizes"
+            echo ""
+            echo "| Build | File size |"
+            echo "|---|---:|"
+
+            report_size() {
+              local label="$1"
+              local file="$2"
+
+              if [[ ! -f "$file" ]]; then
+                echo "| $label | Not built |"
+                return
+              fi
+
+              local bytes
+              local size_mb
+
+              bytes=$(stat -c%s "$file")
+              size_mb=$(awk "BEGIN {printf \"%.2f MB\", $bytes / 1048576}")
+
+              echo "| $label | $size_mb |"
+            }
+
+            report_size "Debug APK" "build/app/outputs/flutter-apk/app-debug.apk"
+            report_size "Release APK (universal)" "build/app/outputs/flutter-apk/app-release.apk"
+            report_size "Release AAB" "build/app/outputs/bundle/release/app-release.aab"
+
+            echo ""
+            echo "**Google Play download size:** Device-dependent. Upload the AAB to Play Console and inspect App Bundle Explorer for accurate device-specific download estimates."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
