@@ -53,3 +53,13 @@ jobs:
 
       - name: Build Android App Bundle (release)
         run: flutter build appbundle --release
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: logger-android-builds
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
