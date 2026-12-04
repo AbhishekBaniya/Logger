@@ -7,7 +7,6 @@ build/
 coverage/
 .flutter-plugins
 .flutter-plugins-dependencies
-.metadata
 
 # IDE
 .idea/
@@ -60,3 +59,12 @@ windows/flutter/ephemeral/
 
 # Linux
 linux/flutter/ephemeral/
+
+# iOS generated Flutter configuration
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# macOS generated Flutter configuration
+macos/Flutter/ephemeral/
+macos/Flutter/Generated.xcconfig
+macos/Flutter/flutter_export_environment.sh
